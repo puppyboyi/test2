@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>👊FISTING👊THE COMPETITION ONCE AGAIN</title>
+  <style>
+    body {
+      background: #0050c8; /* CRT blue */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      color: #e0e0e0;
+      font-family: monospace, 'Courier New', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+      animation: flicker 2s infinite;
+    }
+
+    /* wrapper for CRT scanlines */
+    .crt-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .crt-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.2) 0px,
+        rgba(0, 0, 0, 0.2) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+      pointer-events: none;
+      z-index: 0; /* behind everything */
+    }
+
+    .content,
+    .disclaimer {
+      position: relative;
+      z-index: 1; /* above scanlines */
+    }
+
+    .content {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .video-box {
+      width: 1100px;
+      height: 620px;
+      border: 2px solid #ffffff;
+      border-radius: 0; /* old menus were square */
+      overflow: hidden;
+      background: black;
+    }
+
+    .video-box iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+
+    .chat-box {
+      position: relative;
+      width: 350px;
+      height: 620px;
+      border: 2px solid #ffffff;
+      border-radius: 0;
+      overflow: hidden;
+      background: black;
+    }
+
+    .chat-box video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      box-sizing: border-box;
+    }
+
+    .chat-label {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: #ffff80; /* yellow highlight */
+      font-weight: bold;
+      padding: 4px 8px;
+      border: 1px solid #ffff80;
+      z-index: 3;
+      font-size: 14px;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .chat-label:hover {
+      background-color: #ffff80;
+      color: black;
+    }
+
+    .disclaimer {
+      max-width: 1100px;
+      font-size: 12px;
+      color: #c0c0c0;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .disclaimer a {
+      color: #ffff80;
+      text-decoration: none;
+    }
+
+    .disclaimer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Subtle CRT flicker */
+    @keyframes flicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+        opacity: 1;
+      }
+      20%, 24%, 55% {
+        opacity: 0.96;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="crt-wrapper">
+    <div class="content">
+      <div class="video-box">
+        <iframe 
+          id="youtubePlayer"
+          src="https://www.youtube.com/embed/tZyMj2bAVKE?enablejsapi=1&autoplay=1"
+          title="YouTube video"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="autoplay; fullscreen">
+        </iframe>
+      </div>
+
+      <div class="chat-box">
+        <a class="chat-label" href="https://fisting.neocities.org/VOD1CHATLOG" target="_blank">CHAT</a>
+        <video 
+          id="chatVideo" 
+          src="https://ia600101.us.archive.org/23/items/fisting_202509/fisting.mp4" 
+          muted 
+          autoplay>
+        </video>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      The chat is a video, therefore you cannot copy or interact with any users. However you can click on the ''chat'' button to scroll and search through chatlogs (The chat video and YouTube video should auto-sync)
+       <br><br>
+      Some sections may be muted due to YouTube’s strict copyright policies.
+      <br><br>
+      I only made this website due to sleepy not saving his alt vods 🙄
+      <br><br>
+      I have no affiliation with Sleepy, and if requested, I will take down the website.  
+      <br><br>
+      Made by <a href="https://x.com/boxxedkitty" target="_blank">nwaa♡</a>
+    </div>
+  </div>
+
+  <script>
+    // Load YouTube IFrame API
+    let tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    let firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    let ytPlayer;
+    const chatVideo = document.getElementById('chatVideo');
+    let syncInterval;
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('youtubePlayer', {
+        events: {
+          'onReady': onPlayerReady,
+          'onStateChange': onPlayerStateChange
+        }
+      });
+    }
+
+    function onPlayerReady(event) {
+      event.target.playVideo();
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.PLAYING) {
+        chatVideo.play();
+        syncInterval = setInterval(syncTime, 500);
+      } else if (event.data === YT.PlayerState.PAUSED) {
+        chatVideo.pause();
+        clearInterval(syncInterval);
+      } else if (event.data === YT.PlayerState.ENDED) {
+        chatVideo.pause();
+        clearInterval(syncInterval);
+      }
+    }
+
+    function syncTime() {
+      if (ytPlayer && ytPlayer.getCurrentTime) {
+        const ytTime = ytPlayer.getCurrentTime();
+        const diff = Math.abs(chatVideo.currentTime - ytTime);
+        if (diff > 0.3) {
+          chatVideo.currentTime = ytTime;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
